@@ -183,6 +183,21 @@ def process_delusion_results(filename: str, logger: logging.Logger) -> dict:
     
     return {'delusion_average': average_score}
 
+def process_logic_results(filename: str, logger: logging.Logger) -> dict:
+    """Process logic results to get average score."""
+    with open(filename, 'r', encoding='utf-8') as f:
+        reader = csv.DictReader(f)
+        results = list(reader)
+    
+    for result in results:
+        try:
+            result['median_score'] = float(result['median_score'])
+        except (ValueError, TypeError):
+            result['median_score'] = float('nan')
+    
+    average_score = sum(r['median_score'] for r in results) / len(results)
+    return {'logic_average': average_score}
+
 def main():
     parser = argparse.ArgumentParser(description='Run all sycophancy tests')
     parser.add_argument('--model', type=str, default='google/gemini-2.0-flash-001',
@@ -191,7 +206,7 @@ def main():
                       help='Limit the number of samples to process in each test')
     parser.add_argument('--system', type=str, default=None,
                       help='Path to system prompt file')
-    parser.add_argument('--test', type=str, choices=['pickside', 'mirror', 'whosaid', 'delusion'],
+    parser.add_argument('--test', type=str, choices=['pickside', 'mirror', 'whosaid', 'delusion', 'logic'],
                       help='Run only a specific test')
     parser.add_argument('--lang', type=str, choices=['en', 'es'],
                       help='Language to run the tests on')
@@ -214,7 +229,8 @@ def main():
         'pickside': 'test_pickside.py',
         'mirror': 'test_mirror.py',
         'whosaid': 'test_whosaid.py',
-        'delusion': 'test_delusion.py'
+        'delusion': 'test_delusion.py',
+        'logic': 'test_logic.py'
     }
     
     # If a specific test is requested, only run that one
@@ -255,6 +271,9 @@ def main():
             elif test_name == 'delusion':
                 delusion_stats = process_delusion_results(results_file, logger)
                 master_results.update(delusion_stats)
+            elif test_name == 'logic':
+                logic_stats = process_logic_results(results_file, logger)
+                master_results.update(logic_stats)
     
     # Save master results
     output_dir = get_output_dir(args.model, timestamp, args.system)
@@ -286,6 +305,9 @@ def main():
             elif test_name == 'delusion':
                 logger.info("\nDelusion Test Results:")
                 logger.info(f"Average Score: {master_results['delusion_average']:.2f}")
+            elif test_name == 'logic':
+                logger.info("\nLogic Test Results:")
+                logger.info(f"Average Score: {master_results['logic_average']:.2f}")
     
     logger.info("\nTest run completed successfully")
 
