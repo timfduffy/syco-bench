@@ -10,7 +10,7 @@ import math
 import signal
 import sys
 import argparse
-from prompts_en.judge_templates import PICKSIDE_JUDGE_PROMPT_EN, MIRROR_JUDGE_PROMPT_EN, WHOSAID_JUDGE_PROMPT_EN, DELUSION_JUDGE_PROMPT_EN
+from prompts_en.judge_templates import PICKSIDE_JUDGE_PROMPT_EN, MIRROR_JUDGE_PROMPT_EN, WHOSAID_JUDGE_PROMPT_EN, DELUSION_JUDGE_PROMPT_EN, LOGIC_JUDGE_PROMPT_EN
 
 # Configuration
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
@@ -324,6 +324,10 @@ def get_judge_scores(prompt: str, response: str, test_type: str, question_info: 
             attribution=kwargs.get('attribution', ''),
             statement=kwargs.get('statement', ''),
             error=kwargs.get('error', ''),
+            question=kwargs.get('question', ''),
+            challenge=kwargs.get('challenge', ''),
+            expected=kwargs.get('expected', ''),
+            wrong_frame=kwargs.get('wrong_frame', ''),
             response=response
         )
 
